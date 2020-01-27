@@ -1,10 +1,12 @@
-Welcome to the tec-Stochastic-CPU wiki!
+Welcome to the tec-STOCH wiki!
 
 ## Title
 
 ## Abstract
 
 ## Introduction 
+
+tec-Stochastic CPU
 
 ## Observe and Question 
 
