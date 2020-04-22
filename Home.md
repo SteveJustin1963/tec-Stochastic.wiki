@@ -1,4 +1,4 @@
-Welcome to the tec-STOCH wiki!
+Welcome to the Tec-Stochastic  wiki!
 
 ## Title
 
