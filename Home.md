@@ -30,5 +30,7 @@ tec-Stochastic CPU
 
 ## References
 
+TE 6-54
+
 ## Iterate, new hypotheses or predictions
 
