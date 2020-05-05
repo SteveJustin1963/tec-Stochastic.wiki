@@ -9,6 +9,8 @@ Welcome to the Tec-Stochastic  wiki!
 tec-Stochastic CPU
 
 ## Observe and Question 
+A yet to be published text book, have pre purchased, "Analog and Hybrid Computer Programming ISBN: 9783110662078"; 
+to integrate the concepts onto the tec1 with addons.
 
 ## Theory - testable
 
@@ -29,6 +31,8 @@ tec-Stochastic CPU
 ## Acknowledgements
 
 ## References
+
+Analog and Hybrid Computer Programming  ISBN: 9783110662078
 
 TE 6-54
 
