@@ -34,6 +34,8 @@ to integrate the concepts onto the tec1 with addons.
 
 Analog and Hybrid Computer Programming  ISBN: 9783110662078
 
+https://www.booktopia.com.au/analog-and-hybrid-computer-programming-bernd-ulmann/book/9783110662078.html
+
 TE 6-54
 
 ## Iterate, new hypotheses or predictions
