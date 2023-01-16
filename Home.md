@@ -1,6 +1,6 @@
 
 
-## differentiation of stochastic process
+##  stochastic "differentiation"
 
 https://math.stackexchange.com/questions/612848/meaning-of-differentiation-of-stochastic-process
 
@@ -12,26 +12,22 @@ However, the problem is that the actually used suitable approximation strongly i
 
 If I try to translate these definitions back into your language/notation, the Ito integral would more or less correspond to your suggestion dXt≈Xt+dt−Xt, while the Stratonovich integral would correspond more or less to dXt≈Xt+dt/2−Xt−dt/2.  ..."
  
-
-## summarise
+## interpret this problem
 
 The Ito integral is defined by approximating the function f by elementary functions of the form ϕ(t,ω)=∑jej(ω)⋅χ[tj,tj+1)(t). The Stratonovich integral is defined by approximating the function f by elementary functions of the form ϕ(t,ω)=∑jej(ω)⋅χ[tj+tj+12,tj+1)(t).
 
-c code diff_1.c
-forth 83 code diff_1.f83
+coded form
+- diff_1.c, 
+- diff_1.f83
 
 ## integration of stochastic process
 
 https://math.stackexchange.com/questions/1756532/integrability-of-a-stochastic-process
 
-" Let x(t) be some random path t∈[a,b]⊂R. I.e. x:Ω→R[a,b] etc.
-
-When is ∫bax(t)dt defined?
+" Let x(t) be some random path t∈[a,b]⊂R. I.e. x:Ω→R[a,b] etc. When is ∫bax(t)dt defined?
 
 If x(t) is Brownian motion, I know it's ok.
-
 A much simpler example is x(0)=1, waits an exponential length of time T and then jumps down to zero. Thus ∫∞0x(t)dt has the same distribution as T.
-
 I think the question this: Under what conditions is a stochastic process Lebesgue integrable on some interval?
 
 Is it just that the pre-image of measurable sets in R are measurable w.r.t. the product measure on Ω×[a,b]? How does this translate to properties of the stochastic process, e.g. bounded variation, etc.? Any hints or references are appreciated!
@@ -54,35 +50,36 @@ Martingalo
  
  "
  
-## summarise
+## interpret
 
+## stochastic integration 
+- If x(t) is Brownian motion, ∫bax(t)dt is defined.
+- If x(t) is a simple process (a function of an exponential waiting time), ∫bax(t)dt is defined.
+- If x(t) is a more complicated process, the question of when ∫bax(t)dt is defined depends on the properties of its sample paths and what is interesting to see is if the set A⊂Ω for which x(t,ω), ω∈A is integrable, P(A)=1 or not. 
 
-
-integrability of stochastic process:
-
-1) If x(t) is Brownian motion, ∫bax(t)dt is defined.
-2) If x(t) is a simple process (a function of an exponential waiting time), ∫bax(t)dt is defined.
-3) If x(t) is a more complicated process, the question of when ∫bax(t)dt is defined depends on the properties of its sample paths and what is interesting to see is if the set A⊂Ω for which x(t,ω), ω∈A is integrable, P(A)=1 or not. 
-
-c code for the above 3 steps
-integ_1.c
+code for the above 3 steps
+- integ_1.c
 
 ## another
 The stochastic process x(t) must be continuous in t.
 Suppose r is a point in the interval [a, b]. If we take a continuous function f(t) = t, then we would have that
-∫baf(t)dt = (b - a)
+`∫baf(t)dt = (b - a)`
+
 But what is the expected value of this expression?
-E((b - a)) = E(b) - E(a) = b - a
+`E((b - a)) = E(b) - E(a) = b - a`
+
 But what is the expected value of the random process x(t) evaluated at t = a? It is just E(x(a)).
-So the expected value of the integral is
-E∫bax(t)dt = E(x(a)(b - a)) = (b - a)E(x(a))
+
+So the expected value of the integral is `E∫bax(t)dt = E(x(a)(b - a)) = (b - a)E(x(a))`
+
 But if x(t) is not continuous at t = a, then we cannot say that E(x(a)) = x(a).
+
 So the integrability of the process x(t) on [a, b] requires that x(t) be continuous on [a, b].
+
 I think this is the reason why the Brownian motion is integrable.
 
-c code program for the above integ_2.c
-
-
+code for the above 
+- integ_2.c
 
 
 ## Ref 
