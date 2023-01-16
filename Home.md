@@ -2,15 +2,14 @@
 
 ##  ques on stochastic differentiation
 - https://math.stackexchange.com/questions/612848/meaning-of-differentiation-of-stochastic-process
-```
-Let Xt,t∈T continuous time stochastic process. What is the meaning of dXt which is differentiation of Xt? Does that mean Xt+dt and Xt are random variables so dXt≈Xt+dt−Xt is also random variable?
+" Let Xt,t∈T continuous time stochastic process. What is the meaning of dXt which is differentiation of Xt? Does that mean Xt+dt and Xt are random variables so dXt≈Xt+dt−Xt is also random variable?
 
 In the context of stochastic differential equations, the meaning of dXt is "derived" from the definition of corresponding integrals I[f](ω)=∫TSf(t,ω)dXt(ω). The integral is defined by suitable approximation of f by elementary functions ϕ of the form ϕ(t,ω)=∑jej(ω)⋅χ[tj,tj+1)(t).
 
 However, the problem is that the actually used suitable approximation strongly influences the definition of the resulting integral and its properties. The Ito integral corresponds more or less to using ej(ω)=f(tj,ω), while using ej(ω)=f(tj+tj+12,ω) leads to the Stratonovich integral.
 
 If I try to translate these definitions back into your language/notation, the Ito integral would more or less correspond to your suggestion dXt≈Xt+dt−Xt, while the Stratonovich integral would correspond more or less to dXt≈Xt+dt/2−Xt−dt/2.  ..."
-``` 
+ 
 ## solution
 The Ito integral is defined by approximating the function f by elementary functions of the form ϕ(t,ω)=∑jej(ω)⋅χ[tj,tj+1)(t). The Stratonovich integral is defined by approximating the function f by elementary functions of the form ϕ(t,ω)=∑jej(ω)⋅χ[tj+tj+12,tj+1)(t).
 
@@ -21,8 +20,8 @@ coded form
 
 ## ques on stochastic integration 
 - https://math.stackexchange.com/questions/1756532/integrability-of-a-stochastic-process
-```
-Let x(t) be some random path t∈[a,b]⊂R. I.e. x:Ω→R[a,b] etc. When is ∫bax(t)dt defined?
+
+"Let x(t) be some random path t∈[a,b]⊂R. I.e. x:Ω→R[a,b] etc. When is ∫bax(t)dt defined?
 
 If x(t) is Brownian motion, I know it's ok.
 A much simpler example is x(0)=1, waits an exponential length of time T and then jumps down to zero. Thus ∫∞0x(t)dt has the same distribution as T.
@@ -44,8 +43,7 @@ jdods
  Apr 24, 2016 at 13:44
 Of course, both cases. But this is something which you either impose "Let X be a process with a.s. integrable trajectories" or you prove it ad hoc, as for instance, the example used above, "since this proces can be written as.... then...." – 
 Martingalo
- Apr 24, 2016 at 13:57
-```"
+ Apr 24, 2016 at 13:57  "
  
 ## solution 1
 - If x(t) is Brownian motion, `∫bax(t)dt` is defined.
