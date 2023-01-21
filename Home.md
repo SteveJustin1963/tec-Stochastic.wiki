@@ -1,5 +1,19 @@
 # stackexchange
 
+
+## Building an 8-bit stochastic computer 
+involves using principles of probability and randomness to perform computation. Here is an example of how this could be done:
+
+- Use a series of 8 flip-flops, each representing a bit of the 8-bit word.
+- Use a random number generator to generate a random value between 0 and 1. This value will be used to determine the state of each flip-flop.
+- Use probability-based logic gates, such as XOR gates, to perform bitwise operations on the 8-bit word.
+- Use multiplexers and demultiplexers to connect the flip-flops to memory and other components of the computer.
+- To read and write data from memory, you need to use a circuit that can sense the state of the flip-flops.
+- To perform arithmetic and logical operations, you would use circuits that manipulate the probability of the flip-flops being in a certain state.
+
+It's worth noting that building a practical 8-bit stochastic computer would be a very challenging task, as it requires a deep understanding of probability and the ability to accurately model and control random processes. Also, the performance and reliability of such a computer would be difficult to predict and could vary greatly depending on the specific implementation.
+
+
 ##  ques on stochastic differentiation
 - https://math.stackexchange.com/questions/612848/meaning-of-differentiation-of-stochastic-process
 " Let Xt,t∈T continuous time stochastic process. What is the meaning of dXt which is differentiation of Xt? Does that mean Xt+dt and Xt are random variables so dXt≈Xt+dt−Xt is also random variable?
