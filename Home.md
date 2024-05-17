@@ -1,5 +1,4 @@
-# stackexchange
-
+ 
 
 ## Building an 8-bit stochastic computer 
 involves using principles of probability and randomness to perform computation. Here is an example of how this could be done:
