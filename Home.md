@@ -85,6 +85,166 @@ main() {
     }
 }
 ```
+For this project, here are the recommended pinouts for the ATtiny85:
+
+| **Pin**     | **Function**             | **Description**                    |
+|-------------|--------------------------|------------------------------------|
+| Pin 1 (PB5) | Reset                    | Reset pin (active low). Leave open or connect to a reset circuit if needed. |
+| Pin 2 (PB3) | UP/DOWN Control (Input)  | Sets counting direction: HIGH for UP, LOW for DOWN. |
+| Pin 3 (PB4) | COUNT Pulse (Input)      | Triggered on each pulse to increment or decrement the 64-bit counter. Enable interrupt on this pin. |
+| Pin 4       | GND                      | Ground. Connect to ground of the circuit. |
+| Pin 5 (PB0) | MISO (SPI)               | Master In Slave Out – used to send data back to the SPI master. Configure as output. |
+| Pin 6 (PB1) | MOSI (SPI)               | Master Out Slave In – used for data from the master (not required for this setup unless master sends commands). |
+| Pin 7 (PB2) | SCK (SPI)                | Serial Clock – receives the clock signal from the master. |
+| Pin 8       | VCC                      | Power supply (typically +5V or +3.3V depending on setup). |
+
+### Wiring Details
+
+- **UP/DOWN Control (PB3)**: Use this input to set the counting direction. Connect a switch or logic signal that determines if the counter increments or decrements.
+- **COUNT Pulse (PB4)**: This input receives the pulse that triggers the count. Connect it to an external clock or pulse generator.
+- **SPI Pins**:
+  - **MISO (PB0)**: Output data from the ATtiny85 to the SPI master.
+  - **SCK (PB2)**: Connect to the master device's SCK to synchronize data transmission.
+  - **MOSI (PB1)**: Used if needed for incoming commands from the master.
+
+Make sure to set up SPI and interrupt configurations in your code according to these pin assignments. Additionally, the **VCC** and **GND** pins should be connected to your power supply and ground, respectively.
+
+
+### ATtiny85 Code for 64-bit Up/Down Counter with SPI Slave
+
+
+
+```c
+// full ATtiny85 code example in C for a 64-bit up/down counter with SPI communication as a slave. 
+// This code uses the **avr-gcc** compiler and the **avr-libc** library.
+
+
+
+#include <avr/io.h>
+#include <avr/interrupt.h>
+
+#define UP_DOWN_PIN PB3     // Pin for Up/Down control
+#define COUNT_PIN PB4       // Pin for counting pulses
+
+// 64-bit counter split into two 32-bit parts
+volatile uint32_t counter_high = 0;
+volatile uint32_t counter_low = 0;
+
+// SPI receive buffer to handle requests
+volatile uint8_t spi_received = 0;
+
+// Function to initialize SPI in slave mode
+void spi_init() {
+    // Set MISO output, all others input
+    DDRB |= (1 << PB0);  // PB0 as MISO output
+
+    // Enable SPI, set as slave
+    SPCR = (1 << SPE) | (1 << SPIE);  // SPI Enable and SPI Interrupt Enable
+}
+
+// Function to initialize the up/down counter inputs
+void counter_init() {
+    // Set UP_DOWN_PIN and COUNT_PIN as inputs
+    DDRB &= ~((1 << UP_DOWN_PIN) | (1 << COUNT_PIN));
+    // Enable pull-up resistor on UP_DOWN_PIN for stability
+    PORTB |= (1 << UP_DOWN_PIN);
+
+    // Enable pin change interrupt on COUNT_PIN
+    PCMSK |= (1 << COUNT_PIN);    // Mask for COUNT_PIN
+    GIMSK |= (1 << PCIE);         // Enable Pin Change Interrupts
+}
+
+// Increment the 64-bit counter
+void increment_counter() {
+    if (counter_low == 0xFFFFFFFF) {
+        counter_low = 0;
+        counter_high++;
+    } else {
+        counter_low++;
+    }
+}
+
+// Decrement the 64-bit counter
+void decrement_counter() {
+    if (counter_low == 0) {
+        counter_low = 0xFFFFFFFF;
+        if (counter_high > 0) {
+            counter_high--;
+        }
+    } else {
+        counter_low--;
+    }
+}
+
+// ISR for pin change interrupt (triggered by COUNT_PIN pulses)
+ISR(PCINT0_vect) {
+    // Check if UP_DOWN_PIN is high or low to determine direction
+    if (PINB & (1 << UP_DOWN_PIN)) {
+        increment_counter();   // UP direction
+    } else {
+        decrement_counter();   // DOWN direction
+    }
+}
+
+// SPI ISR - triggered on SPI data transfer
+ISR(SPI_STC_vect) {
+    uint8_t data = SPDR;  // Read the data from SPI Data Register
+    spi_received = data;  // Store received data if needed
+
+    // Transmit the 64-bit counter data in sequence
+
+    // High 32 bits
+    SPDR = (counter_high >> 24) & 0xFF;  // Send high byte of counter_high
+    while (!(SPSR & (1 << SPIF)));       // Wait for transmission
+    SPDR = (counter_high >> 16) & 0xFF;  // Send next byte
+    while (!(SPSR & (1 << SPIF)));
+    SPDR = (counter_high >> 8) & 0xFF;   // Send next byte
+    while (!(SPSR & (1 << SPIF)));
+    SPDR = counter_high & 0xFF;          // Send lowest byte of counter_high
+    while (!(SPSR & (1 << SPIF)));
+
+    // Low 32 bits
+    SPDR = (counter_low >> 24) & 0xFF;   // Send high byte of counter_low
+    while (!(SPSR & (1 << SPIF)));
+    SPDR = (counter_low >> 16) & 0xFF;   // Send next byte
+    while (!(SPSR & (1 << SPIF)));
+    SPDR = (counter_low >> 8) & 0xFF;    // Send next byte
+    while (!(SPSR & (1 << SPIF)));
+    SPDR = counter_low & 0xFF;           // Send lowest byte of counter_low
+}
+
+// Main function
+int main(void) {
+    spi_init();         // Initialize SPI
+    counter_init();     // Initialize counter inputs
+    sei();              // Enable global interrupts
+
+    while (1) {
+        // Main loop does nothing, all work is done in ISRs
+    }
+}
+```
+
+### Explanation of the Code
+
+- **Counter Setup**:
+  - `counter_init()` configures the `UP_DOWN_PIN` and `COUNT_PIN` as inputs and enables an interrupt on `COUNT_PIN`.
+  - When a pulse is detected on `COUNT_PIN`, the `ISR(PCINT0_vect)` interrupt checks the `UP_DOWN_PIN` state to determine whether to increment or decrement the counter.
+
+- **SPI Communication**:
+  - `spi_init()` initializes SPI in slave mode with interrupt-enabled.
+  - The `ISR(SPI_STC_vect)` is triggered whenever the master sends data to the ATtiny85. It retrieves the data, then sequentially transmits the 64-bit counter (starting from `counter_high` down to `counter_low`).
+
+- **64-bit Counter Management**:
+  - The `increment_counter()` and `decrement_counter()` functions handle overflow and underflow for the 64-bit counter by managing the `counter_high` and `counter_low` variables.
+
+### Notes
+- **SPI Timing**: The ISR waits for each SPI transmission (`while (!(SPSR & (1 << SPIF)));`) to ensure that bytes are sent sequentially.
+- **Interrupts**: Pin change interrupts handle counting, and SPI interrupts manage communication, ensuring asynchronous operation without interference in the main loop.
+
+This code should provide the ATtiny85 with 64-bit up/down counting and SPI slave functionality, communicating the counter’s value to an SPI master.
+
+
 
 ### Explanation
 
