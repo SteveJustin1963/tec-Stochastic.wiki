@@ -1,19 +1,113 @@
-Here’s a cleaned-up version of your explanation and code for "tec-Stochastic" that organizes the main concepts clearly:
+ 
+### Pseudocode for ATtiny85 64-Bit Up/Down Counter with SPI Slave
 
----
+```pseudocode
+// Define 64-bit counter as two 32-bit variables for simplicity
+uint32_t counter_high = 0   // High 32 bits of the 64-bit counter
+uint32_t counter_low = 0    // Low 32 bits of the 64-bit counter
+
+// Initialize SPI
+initialize_spi() {
+    // Set MISO as output for SPI
+    set_pin_as_output(MISO)
+    // Enable SPI in slave mode
+    enable_spi_slave_mode()
+    // Set SPI data order, clock polarity, and phase as required by the master
+    configure_spi_settings()
+}
+
+// Initialize Up/Down Counter
+initialize_counter() {
+    // Configure up/down control pin as input
+    set_pin_as_input(UP_DOWN_PIN)
+    // Configure external count pulse pin as input with interrupt
+    set_pin_as_input(COUNT_PIN)
+    enable_interrupt_on_pin(COUNT_PIN)
+}
+
+// ISR (Interrupt Service Routine) for COUNT_PIN - Increments or decrements the counter
+ISR_count_pulse() {
+    if read_pin(UP_DOWN_PIN) == HIGH {
+        // Increment counter if UP_DOWN_PIN is HIGH
+        increment_64bit_counter()
+    } else {
+        // Decrement counter if UP_DOWN_PIN is LOW
+        decrement_64bit_counter()
+    }
+}
+
+// Function to increment the 64-bit counter
+increment_64bit_counter() {
+    if counter_low == MAX_32BIT_VALUE {
+        counter_low = 0
+        counter_high += 1
+    } else {
+        counter_low += 1
+    }
+}
+
+// Function to decrement the 64-bit counter
+decrement_64bit_counter() {
+    if counter_low == 0 {
+        counter_low = MAX_32BIT_VALUE
+        if counter_high > 0 {
+            counter_high -= 1
+        }
+    } else {
+        counter_low -= 1
+    }
+}
+
+// SPI Interrupt Service Routine - Transmit 64-bit counter in response to an SPI read
+ISR_spi_transfer() {
+    // Send the high 32 bits first
+    spi_send(counter_high >> 24)   // Send highest 8 bits
+    spi_send(counter_high >> 16)   // Send next 8 bits
+    spi_send(counter_high >> 8)    // Send next 8 bits
+    spi_send(counter_high)         // Send lowest 8 bits of high 32 bits
+    
+    // Send the low 32 bits
+    spi_send(counter_low >> 24)    // Send highest 8 bits of low 32 bits
+    spi_send(counter_low >> 16)    // Send next 8 bits
+    spi_send(counter_low >> 8)     // Send next 8 bits
+    spi_send(counter_low)          // Send lowest 8 bits of low 32 bits
+}
+
+// Main program loop
+main() {
+    initialize_spi()
+    initialize_counter()
+    
+    while true {
+        // Main loop can remain empty or handle other tasks as needed
+        // Counting is handled by ISR for COUNT_PIN
+        // SPI data transmission is handled by ISR for SPI
+    }
+}
+```
+
+### Explanation
+
+- **64-bit Counter Management**: The counter is split into two 32-bit integers (`counter_high` and `counter_low`). The `increment_64bit_counter` and `decrement_64bit_counter` functions handle overflow and underflow between these two parts.
+- **SPI Communication**: When the SPI interrupt is triggered by a read request from the master, the ISR (`ISR_spi_transfer`) sends the counter value in bytes, starting from the highest byte of `counter_high` to the lowest byte of `counter_low`.
+- **External Count Control**: The `ISR_count_pulse` interrupt routine is triggered on each pulse of the `COUNT_PIN`. It checks the state of the `UP_DOWN_PIN` to determine whether to increment or decrement the counter.
+
+This pseudocode gives a high-level structure for implementing a 64-bit counter with SPI communication on an ATtiny85. Adjustments in register-level configuration and optimization may be needed based on specific requirements and the ATtiny85’s limitations.
+
+
 
 # TEC-1 Stochastic Addon for Numerical Integration
 
 ## Introduction
 
 This project implements **numerical integration** using the **trapezoidal rule** on the TEC-1, enhanced with **stochastic computation** techniques. The trapezoidal rule is a classical numerical method used to estimate the area under a curve by dividing it into trapezoids. In this project, the integration focuses on the function:
-
+```
 \[
 f(x) = \frac{1}{1 + x^2}
 \]
-
+```
 ![image](https://github.com/user-attachments/assets/0aabaae1-a139-49b1-ad93-05c8c396ed96)
-
+```
 ### Key Variables
 - `a`, `b`: Lower and upper limits of the integral.
 - `n`: Number of sub-intervals.
@@ -37,7 +131,7 @@ f(x) = \frac{1}{1 + x^2}
    \[
    \text{Integral} = \frac{h}{2} \times \left( y[0] + y[n] + 2 \times s \right)
    \]
-
+```
 ![image](https://github.com/user-attachments/assets/b89ba226-8f68-42bb-853d-5cd3635ee011)
 
    This formula approximates the area under the curve.
