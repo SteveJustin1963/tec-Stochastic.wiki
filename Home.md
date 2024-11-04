@@ -256,11 +256,10 @@ int main(void) {
 - once we have some sort of SC stochastic computation, we should compare it to a trapezoidal rule based integration ; a classical numerical method used to estimate the area under a curve by dividing it into trapezoids. 
 
 
-```
-\[
+``
 f(x) = \frac{1}{1 + x^2}
-\]
 ```
+
 ![image](https://github.com/user-attachments/assets/0aabaae1-a139-49b1-ad93-05c8c396ed96)
 
 
